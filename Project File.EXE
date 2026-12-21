@@ -1,0 +1,67 @@
+
+void showPatient(Patient p) {
+
+  digitalWrite(GREEN_LED, HIGH);
+  digitalWrite(RED_LED, LOW);
+  digitalWrite(BUZZER, LOW);
+
+  // Screen 1: Name and blood group
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Patient:");
+  lcd.print(p.name);
+
+  lcd.setCursor(0, 1);
+  lcd.print("Blood:");
+  lcd.print(p.blood);
+
+  delay(3000);
+
+  // Screen 2: Allergy
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Allergy:");
+
+  lcd.setCursor(0, 1);
+  lcd.print(p.allergy);
+
+  delay(3000);
+
+  // Screen 3: Medical condition
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Condition:");
+
+  lcd.setCursor(0, 1);
+  lcd.print(p.condition);
+
+  delay(3000);
+
+  // Complete patient details on Serial Monitor
+  Serial.println("\n===== PATIENT DETAILS =====");
+  Serial.println("Name: " + p.name);
+  Serial.println("Blood Group: " + p.blood);
+  Serial.println("Allergy: " + p.allergy);
+  Serial.println("Medical Condition: " + p.condition);
+  Serial.println("===========================");
+
+  // Emergency SMS
+  String sms = "Emergency Patient Details\n";
+  sms += "Name: " + p.name + "\n";
+  sms += "Blood: " + p.blood + "\n";
+  sms += "Allergy: " + p.allergy + "\n";
+  sms += "Condition: " + p.condition;
+
+  if (p.uid != lastSMSUID ||
+      millis() - lastSMSTime > 60000) {
+    sendSMS(sms);
+    lastSMSUID = p.uid;
+    lastSMSTime = millis();
+  }
+
+  digitalWrite(GREEN_LED, LOW);
+
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Scan Patient ID");
+}
